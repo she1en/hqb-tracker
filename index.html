@@ -79,7 +79,7 @@ $('chart').addEventListener('pointerleave',()=>{$('tip').style.display='none'});
 $('ranges').addEventListener('click',e=>{if(e.target.dataset.days===undefined)return;days=Number(e.target.dataset.days);document.querySelectorAll('.range').forEach(b=>b.classList.toggle('active',b===e.target));draw()});
 new ResizeObserver(draw).observe($('wrap'));
 async function refresh(){try{const r=await fetch('./data.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);data=await r.json();
- const labels={1:'rapture',3:'karo',5:'sadcozsadю'};
+ const labels={1:'rapture',3:'karo',5:'sadcozsad'};
  for(const p of data.players) p.name=labels[p.position]??p.name;
  update()}catch(e){$('status').textContent='Нет связи с трекером';$('dot').className='dot warn'}}
 refresh();setInterval(refresh,300000);
