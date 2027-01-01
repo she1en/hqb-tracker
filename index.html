@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HQB · Rank Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0c111a;--panel:#141c29;--border:#253142;--text:#e5edf7;--muted:#93a4ba;--green:#39e5b3}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1a2636 0%,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1260px;padding:36px 26px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:32px}.brand{display:flex;align-items:center;gap:14px}.logo{width:53px;height:53px;border:1px solid #34756d;border-radius:13px;background:#13332f;color:#5aefd0;display:grid;place-items:center;font-size:19px;font-weight:900;letter-spacing:-1px}h1{font-size:26px;margin:0;letter-spacing:-.8px}h2{font-size:20px;margin:0}p{margin:0}.muted{color:var(--muted)}.small{font-size:12px}.status{border:1px solid var(--border);background:#121c27;border-radius:12px;padding:9px 13px;white-space:nowrap;display:flex;align-items:center;gap:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:100%;background:var(--green)}.dot.warn{background:#ffbb69}.summary{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 17px}.summary strong{font-size:28px;letter-spacing:-1px;margin-left:10px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:17px 15px;min-width:0}.player{border-top:3px solid var(--pc);cursor:pointer;transition:opacity .15s,background .15s;text-align:left;color:inherit;width:100%;font:inherit}.player:hover{background:#1b2636}.player.off{opacity:.42}.identity{display:flex;align-items:center;gap:8px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pos{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:#253142;font-size:12px;color:#b1c2d6;flex-shrink:0}.rank{font-size:35px;font-weight:750;letter-spacing:-1.6px;line-height:1.2;margin:13px 0 8px;font-variant-numeric:tabular-nums}.delta{font-size:13px;color:var(--muted);height:22px}.up{color:#39e5b3}.down{color:#ff8791}.best{display:flex;justify-content:space-between;border-top:1px solid var(--border);margin-top:13px;padding-top:10px;font-size:12px;gap:4px}.panel{padding:22px 22px 16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.ranges{display:flex;gap:3px;background:#0c121c;border-radius:9px;padding:4px}.range{background:transparent;color:var(--muted);border:0;border-radius:6px;padding:7px 13px;cursor:pointer;font:inherit}.range.active{background:#27384b;color:#f2f6ff}.legend{display:flex;gap:18px;flex-wrap:wrap;margin:20px 0 8px;color:var(--muted);font-size:12px}.legend span{display:flex;align-items:center;gap:6px}.key{width:10px;height:10px;border-radius:100%}.chart-wrap{position:relative;width:100%;height:390px}canvas{width:100%;height:100%;display:block}.tip{display:none;pointer-events:none;position:absolute;z-index:5;border:1px solid #46546a;background:#111b29;border-radius:10px;padding:10px 12px;font-size:12px;min-width:145px;box-shadow:0 8px 26px #0006}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;flex-wrap:wrap}.export{border:1px solid #34445a;border-radius:8px;color:var(--text);background:#1b2737;text-decoration:none;padding:8px 13px}.export:hover{background:#25364c}.notice{font-size:12px;color:#aab8ca;margin-top:15px}#error{color:#ffbb69;overflow-wrap:anywhere;margin-top:8px}@media(max-width:850px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:570px){main{padding:20px 14px}header{align-items:flex-start;flex-direction:column;margin-bottom:22px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:13px}.rank{font-size:31px}.summary{align-items:flex-start;flex-direction:column;gap:3px}.panel{padding:14px}.chart-wrap{height:310px}.range{padding:6px 9px}.legend{gap:10px}.footer{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="logo">HQB</div><div><h1>Rank Tracker</h1><p class="muted">Dota 2 · Европа</p></div></div><div class="status"><span id="dot" class="dot"></span><span id="status">Загрузка…</span></div></header>
+<div class="summary"><p class="muted">Средний ранг команды <strong id="average">—</strong></p><p id="teaminfo" class="muted small"></p></div>
+<section class="stats" id="cards"></section>
+<section class="card panel"><div class="panel-head"><div><h2>Динамика рейтинга</h2><p class="small muted">Чем выше линия, тем лучше ранг</p></div><div class="ranges" id="ranges"><button class="range" data-days="1">24ч</button><button class="range active" data-days="7">7д</button><button class="range" data-days="30">30д</button><button class="range" data-days="0">Всё</button></div></div>
+<div class="legend" id="legend"></div><div class="chart-wrap" id="wrap"><canvas id="chart" aria-label="График рангов пяти игроков"></canvas><div class="tip" id="tip"></div></div>
+<div class="footer"><div class="small muted"><span id="points">—</span> · Время Хабаровска (UTC+10)</div><a class="export" download="hqb_ranks.csv" href="./export.csv">↓ CSV</a></div>
+<p id="error" hidden></p></section>
+<p class="notice">Источник: официальный EU Leaderboard Valve. Начальные ранги введены вручную. Нажми на карточку, чтобы скрыть или показать игрока. При отсутствии ника данные не интерполируются.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let data=null,selected=new Set([1,2,3,4,5]),days=7,layout=null;
+const fmt=(t,short=false)=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Vladivostok',day:'2-digit',month:'2-digit',...(short?{}:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}).format(new Date(t*1000));
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function update(){
+ if(!data)return;
+ const cards=$('cards');cards.replaceChildren();$('legend').replaceChildren();let current=[];
+ for(const p of data.players){
+  const hs=data.history.filter(h=>h.position===p.position),valid=hs.filter(h=>h.rank!==null),last=hs.at(-1),first=valid[0],best=valid.length?Math.min(...valid.map(h=>h.rank)):null;
+  if(last?.rank!=null)current.push(last.rank);
+  const c=el('button','card player'+(selected.has(p.position)?'':' off'));c.style.setProperty('--pc',p.color);c.onclick=()=>{selected.has(p.position)?selected.delete(p.position):selected.add(p.position);update()};c.setAttribute('aria-pressed',selected.has(p.position)); 
+  const id=el('div','identity');id.append(el('span','pos',p.position),el('span','',p.name));c.append(id,el('div','rank',last?.rank!=null?'#'+last.rank:'—'));
+  const ch=last?.rank!=null&&first?first.rank-last.rank:null;
+  c.append(el('div','delta '+(ch>0?'up':ch<0?'down':''),ch===null?(last?.state==='ambiguous'?'Неоднозначный ник':'Не найден'):ch===0?'Без изменений':(ch>0?'↑ ':'↓ ')+Math.abs(ch)+' с начала'));
+  const bestrow=el('div','best');bestrow.append(el('span','muted','Лучший'),el('strong','',best==null?'—':'#'+best));c.append(bestrow);cards.append(c);
+  if(selected.has(p.position)){const l=el('span','');const key=el('i','key');key.style.background=p.color;l.append(key,document.createTextNode(p.name));$('legend').append(l)}
+ }
+ $('average').textContent=current.length===5?'#'+Math.round(current.reduce((a,b)=>a+b,0)/5):'—';
+ $('teaminfo').textContent=current.filter(r=>r<=1000).length+' из 5 в топ-1000 · '+current.length+'/5 найдено';
+ const valve=data.history.filter(h=>h.source==='valve').at(-1),s=data.status;
+ $('status').textContent=s.error?'Ошибка API · сохранена история':valve?'Valve · '+fmt(valve.published):'Нет данных Valve';
+ $('dot').className='dot'+(s.error?' warn':'');
+ $('error').hidden=!s.error;$('error').textContent=s.error?'Повторная попытка через 5 минут. '+s.error:'';
+ draw();
+}
+function draw(){
+ if(!data)return;const canvas=$('chart'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=rect.width,H=rect.height;
+ if(!W||!H)return;canvas.width=W*dpr;canvas.height=H*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+ const all=data.history, latest=Math.max(data.generated,...all.map(h=>h.observed)),from=days?latest-days*86400:Math.min(...all.map(h=>h.observed),latest)-1;
+ const history=all.filter(h=>h.observed>=from&&selected.has(h.position)),valid=history.filter(h=>h.rank!==null);
+ $('points').textContent=new Set(all.filter(h=>h.observed>=from).map(h=>h.observed)).size+' замеров';
+ const L=53,R=W-17,T=20,B=H-35;ctx.font='11px system-ui';ctx.textBaseline='middle';
+ if(!valid.length){ctx.fillStyle='#93a4ba';ctx.textAlign='center';ctx.fillText('Нет данных за выбранный период',W/2,H/2);layout=null;return}
+ // Keep the data filling the plot, except when there are no recent points.
+ let minT=Math.min(...history.map(h=>h.observed)),maxT=Math.max(...history.map(h=>h.observed));
+ if(maxT-minT<3600){const mid=(minT+maxT)/2;minT=mid-1800;maxT=mid+1800}
+ else {const pad=(maxT-minT)*.025;minT-=pad;maxT+=pad}
+ let mn=Math.min(...valid.map(h=>h.rank)),mx=Math.max(...valid.map(h=>h.rank));
+ let span=Math.max(100,mx-mn),raw=span/5,mag=10**Math.floor(Math.log10(raw)),step=([1,2,5,10].find(v=>v*mag>=raw)||10)*mag;
+ let lo=Math.max(1,Math.floor((mn-step*.5)/step)*step),hi=Math.ceil((mx+step*.5)/step)*step; if(hi<=lo)hi=lo+step;
+ const X=t=>L+(t-minT)/(maxT-minT)*(R-L),Y=r=>T+(r-lo)/(hi-lo)*(B-T);
+ ctx.strokeStyle='#253142';ctx.fillStyle='#93a4ba';ctx.textAlign='right';
+ for(let n=Math.ceil(lo/step)*step;n<=hi;n+=step){const y=Y(n);ctx.beginPath();ctx.setLineDash([3,5]);ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();ctx.setLineDash([]);ctx.fillText(n,L-9,y)}
+ const tickCount=W<450?3:5;
+ ctx.textAlign='center';for(let i=0;i<tickCount;i++){const t=minT+(maxT-minT)*i/(tickCount-1),x=X(t);ctx.fillText(fmt(t,maxT-minT>86400*3),x,B+18)}
+ for(const p of data.players){if(!selected.has(p.position))continue;const hs=history.filter(h=>h.position===p.position);ctx.strokeStyle=p.color;ctx.fillStyle=p.color;ctx.lineWidth=2.3;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();let started=false,lastTime=null;
+  for(const h of hs){if(h.rank==null){started=false;lastTime=null;continue}const x=X(h.observed),y=Y(h.rank);if(started&&lastTime!==null&&h.observed-lastTime<=7200)ctx.lineTo(x,y);else ctx.moveTo(x,y);started=true;lastTime=h.observed}ctx.stroke();
+  for(const h of hs){if(h.rank==null)continue;ctx.beginPath();ctx.arc(X(h.observed),Y(h.rank),hs.length>100?2:3.4,0,Math.PI*2);if(h.source==='manual'){ctx.stroke()}else ctx.fill()}
+ }
+ layout={history,X,Y,L,R,T,B};
+}
+$('chart').addEventListener('pointermove',ev=>{
+ if(!layout)return;const rect=$('chart').getBoundingClientRect(),x=ev.clientX-rect.left,y=ev.clientY-rect.top,tip=$('tip');
+ if(x<layout.L||x>layout.R||y<layout.T||y>layout.B){tip.style.display='none';return}
+ const times=[...new Set(layout.history.map(h=>h.observed))];if(!times.length)return;
+ const t=times.reduce((a,b)=>Math.abs(layout.X(a)-x)<Math.abs(layout.X(b)-x)?a:b);
+ const rows=layout.history.filter(h=>h.observed===t);tip.replaceChildren(el('strong','',fmt(t)+(rows[0].source==='manual'?' · вручную':'')));
+ rows.forEach(h=>{const p=data.players.find(p=>p.position===h.position),line=el('div','',p.name+'  '+(h.rank===null?'—':'#'+h.rank));line.style.color=p.color;tip.append(line)});
+ tip.style.display='block';tip.style.left=Math.max(0,Math.min(x+15,rect.width-tip.offsetWidth))+'px';tip.style.top=Math.max(0,Math.min(y+12,rect.height-tip.offsetHeight))+'px';
+});
+$('chart').addEventListener('pointerleave',()=>{$('tip').style.display='none'});
+$('ranges').addEventListener('click',e=>{if(e.target.dataset.days===undefined)return;days=Number(e.target.dataset.days);document.querySelectorAll('.range').forEach(b=>b.classList.toggle('active',b===e.target));draw()});
+new ResizeObserver(draw).observe($('wrap'));
+async function refresh(){try{const r=await fetch('./data.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);data=await r.json();update()}catch(e){$('status').textContent='Нет связи с трекером';$('dot').className='dot warn'}}
+refresh();setInterval(refresh,300000);
+</script></body></html>
