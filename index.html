@@ -6,7 +6,6 @@
 </style></head>
 <body><main>
 <header><div class="brand"><div class="logo">HQB</div><div><h1>Rank Tracker</h1><p class="muted">Dota 2 · Европа</p></div></div><div class="status"><span id="dot" class="dot"></span><span id="status">Загрузка…</span></div></header>
-<div class="summary"><p class="muted">Средний ранг команды <strong id="average">—</strong></p><p id="teaminfo" class="muted small"></p></div>
 <section class="stats" id="cards"></section>
 <section class="card panel"><div class="panel-head"><div><h2>Динамика рейтинга</h2></div><div class="ranges" id="ranges"><button class="range" data-days="1">24ч</button><button class="range active" data-days="7">7д</button><button class="range" data-days="30">30д</button><button class="range" data-days="0">Всё</button></div></div>
 <div class="legend" id="legend"></div><div class="chart-wrap" id="wrap"><canvas id="chart" aria-label="График рангов пяти игроков"></canvas><div class="tip" id="tip"></div></div>
@@ -20,10 +19,9 @@ const fmt=(t,short=false)=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Mos
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function update(){
  if(!data)return;
- const cards=$('cards');cards.replaceChildren();$('legend').replaceChildren();let current=[];
+ const cards=$('cards');cards.replaceChildren();$('legend').replaceChildren();
  for(const p of data.players){
   const hs=data.history.filter(h=>h.position===p.position),valid=hs.filter(h=>h.rank!==null),last=hs.at(-1),first=valid[0],best=valid.length?Math.min(...valid.map(h=>h.rank)):null;
-  if(last?.rank!=null)current.push(last.rank);
   const c=el('button','card player'+(selected.has(p.position)?'':' off'));c.style.setProperty('--pc',p.color);c.onclick=()=>{selected.has(p.position)?selected.delete(p.position):selected.add(p.position);update()};c.setAttribute('aria-pressed',selected.has(p.position)); 
   const id=el('div','identity');id.append(el('span','pos',p.position),el('span','',p.name));c.append(id,el('div','rank',last?.rank!=null?'#'+last.rank:'—'));
   const ch=last?.rank!=null&&first?first.rank-last.rank:null;
@@ -31,8 +29,6 @@ function update(){
   const bestrow=el('div','best');bestrow.append(el('span','muted','Лучший'),el('strong','',best==null?'—':'#'+best));c.append(bestrow);cards.append(c);
   if(selected.has(p.position)){const l=el('span','');const key=el('i','key');key.style.background=p.color;l.append(key,document.createTextNode(p.name));$('legend').append(l)}
  }
- $('average').textContent=current.length===5?'#'+Math.round(current.reduce((a,b)=>a+b,0)/5):'—';
- $('teaminfo').textContent=current.length+'/5 найдено';
  const valve=data.history.filter(h=>h.source==='valve').at(-1),s=data.status;
  $('status').textContent=s.error?'Ошибка API · сохранена история':valve?'Valve · '+fmt(valve.published):'Нет данных Valve';
  $('dot').className='dot'+(s.error?' warn':'');
