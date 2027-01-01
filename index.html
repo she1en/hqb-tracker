@@ -10,14 +10,13 @@
 <section class="stats" id="cards"></section>
 <section class="card panel"><div class="panel-head"><div><h2>Динамика рейтинга</h2></div><div class="ranges" id="ranges"><button class="range" data-days="1">24ч</button><button class="range active" data-days="7">7д</button><button class="range" data-days="30">30д</button><button class="range" data-days="0">Всё</button></div></div>
 <div class="legend" id="legend"></div><div class="chart-wrap" id="wrap"><canvas id="chart" aria-label="График рангов пяти игроков"></canvas><div class="tip" id="tip"></div></div>
-<div class="footer"><div class="small muted"><span id="points">—</span> · Время Хабаровска (UTC+10)</div><a class="export" download="hqb_ranks.csv" href="./export.csv">↓ CSV</a></div>
+<div class="footer"><div class="small muted">МСК (UTC+3)</div></div>
 <p id="error" hidden></p></section>
-<p class="notice">Источник: официальный EU Leaderboard Valve. Начальные ранги введены вручную. Нажми на карточку, чтобы скрыть или показать игрока. При отсутствии ника данные не интерполируются.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 let data=null,selected=new Set([1,2,3,4,5]),days=7,layout=null;
-const fmt=(t,short=false)=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Vladivostok',day:'2-digit',month:'2-digit',...(short?{}:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}).format(new Date(t*1000));
+const fmt=(t,short=false)=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',...(short?{}:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}).format(new Date(t*1000));
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function update(){
  if(!data)return;
@@ -45,7 +44,6 @@ function draw(){
  if(!W||!H)return;canvas.width=W*dpr;canvas.height=H*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
  const all=data.history, latest=Math.max(data.generated,...all.map(h=>h.observed)),from=days?latest-days*86400:Math.min(...all.map(h=>h.observed),latest)-1;
  const history=all.filter(h=>h.observed>=from&&selected.has(h.position)),valid=history.filter(h=>h.rank!==null);
- $('points').textContent=new Set(all.filter(h=>h.observed>=from).map(h=>h.observed)).size+' замеров';
  const L=53,R=W-17,T=20,B=H-35;ctx.font='11px system-ui';ctx.textBaseline='middle';
  if(!valid.length){ctx.fillStyle='#93a4ba';ctx.textAlign='center';ctx.fillText('Нет данных за выбранный период',W/2,H/2);layout=null;return}
  // Keep the data filling the plot, except when there are no recent points.
